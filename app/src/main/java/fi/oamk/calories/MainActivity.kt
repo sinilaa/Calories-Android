@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// App colors
 private val AppColors = lightColorScheme(
     primary = Color(0xFF304878),
     secondary = Color(0xFF304878),
@@ -28,6 +29,7 @@ private val AppColors = lightColorScheme(
     surface = Color(0xFFFAF9FF)
 )
 
+// Main activity where the app starts
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,9 +49,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Main composable that stores all app data and displays the UI
 @Composable
 fun CalorieApp(modifier: Modifier = Modifier) {
 
+    // State variables for user input and calculation result
     var weightInput by remember { mutableStateOf("80") }
     val weight = weightInput.toIntOrNull() ?: 0
 
@@ -64,28 +68,34 @@ fun CalorieApp(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
+        // App title
         Heading("Calories")
 
+        // Weight input field
         WeightField(
             weightInput = weightInput,
             onValueChange = { weightInput = it }
         )
 
+        // Gender selection
         GenderChoices(
             male = male,
             setGenderMale = { male = it }
         )
 
+        // Physical activity selection
         IntensityList(
             onIntensitySelected = { intensity = it }
         )
 
+        // Displays the calculated calories
         Text(
             text = result.toString(),
             color = MaterialTheme.colorScheme.secondary,
             fontWeight = FontWeight.Bold
         )
 
+        // Button that calculates the result
         Calculation(
             male = male,
             weight = weight,
@@ -95,6 +105,7 @@ fun CalorieApp(modifier: Modifier = Modifier) {
     }
 }
 
+// Displays the app heading
 @Composable
 fun Heading(title: String) {
     Text(
@@ -108,6 +119,7 @@ fun Heading(title: String) {
     )
 }
 
+// Text field where the user enters their weight
 @Composable
 fun WeightField(
     weightInput: String,
@@ -116,6 +128,7 @@ fun WeightField(
     OutlinedTextField(
         value = weightInput,
         onValueChange = {
+            // Only allow numbers in the weight field
             if (it.isEmpty() || it.all { char -> char.isDigit() }) {
                 onValueChange(it)
             }
@@ -129,6 +142,7 @@ fun WeightField(
     )
 }
 
+// Radio buttons for selecting gender
 @Composable
 fun GenderChoices(
     male: Boolean,
@@ -136,6 +150,7 @@ fun GenderChoices(
 ) {
     Column {
 
+        // Male option
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -151,6 +166,7 @@ fun GenderChoices(
             )
         }
 
+        // Female option
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -168,6 +184,7 @@ fun GenderChoices(
     }
 }
 
+// Dropdown menu for selecting activity intensity
 @Composable
 fun IntensityList(
     onIntensitySelected: (Float) -> Unit
@@ -176,8 +193,10 @@ fun IntensityList(
     var selectedText by remember { mutableStateOf("Light") }
     var textFieldSize by remember { mutableStateOf(Size.Zero) }
 
+    // Used to convert the text field width into dp
     val density = LocalDensity.current
 
+    // Available activity levels
     val items = listOf(
         "Light",
         "Usual",
@@ -188,6 +207,7 @@ fun IntensityList(
 
     Column {
 
+        // Text field that displays the selected activity level
         OutlinedTextField(
             readOnly = true,
             value = selectedText,
@@ -206,6 +226,7 @@ fun IntensityList(
             },
             modifier = Modifier
                 .fillMaxWidth()
+                // Save the text field size for the dropdown menu
                 .onGloballyPositioned { coordinates ->
                     textFieldSize = Size(
                         coordinates.size.width.toFloat(),
@@ -217,6 +238,7 @@ fun IntensityList(
                 }
         )
 
+        // Dropdown menu appears when expanded is true
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = {
@@ -229,8 +251,10 @@ fun IntensityList(
             )
         ) {
 
+            // Go through all activity level options
             items.forEach { item ->
 
+                // Each activity level has its own multiplier
                 val intensity = when (item) {
                     "Light" -> 1.3f
                     "Usual" -> 1.5f
@@ -245,6 +269,7 @@ fun IntensityList(
                         Text(item)
                     },
                     onClick = {
+                        // Update the selected intensity
                         onIntensitySelected(intensity)
                         selectedText = item
                         expanded = false
@@ -255,6 +280,7 @@ fun IntensityList(
     }
 }
 
+// Calculates calorie consumption when the button is clicked
 @Composable
 fun Calculation(
     male: Boolean,
@@ -265,6 +291,7 @@ fun Calculation(
     Button(
         onClick = {
 
+            // Use a different formula depending on gender
             if (male) {
                 setResult(
                     ((879 + 10.2 * weight) * intensity).toInt()
